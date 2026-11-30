@@ -12,7 +12,8 @@ internal static class AccountEndpoints
             var validation = EndpointValidation.ValidatePageSize(pageSize);
             return validation ?? Results.Ok(service.ListAccounts(pageSize.GetValueOrDefault(25), cursor));
         })
-        .WithName("ListAccounts");
+        .WithName("ListAccounts")
+        .WithAgentMetadata("List accounts", "Read a page of accounts; use nextCursor for subsequent pages.", "read-only", false, "accounts:read", "safe-read", 200);
 
         group.MapGet("/accounts/{accountId:guid}", (Guid accountId, IOpenBankingService service) =>
         {
@@ -21,7 +22,8 @@ internal static class AccountEndpoints
                 ? Results.NotFound(new ErrorResponse("NOT_FOUND", "Account was not found"))
                 : Results.Ok(account);
         })
-        .WithName("GetAccount");
+        .WithName("GetAccount")
+        .WithAgentMetadata("Get account", "Read account details using an existing account identifier.", "read-only", false, "accounts:read", "safe-read", 200);
 
         group.MapGet("/accounts/{accountId:guid}/balances", (Guid accountId, IOpenBankingService service) =>
         {
@@ -30,7 +32,8 @@ internal static class AccountEndpoints
                 ? Results.NotFound(new ErrorResponse("NOT_FOUND", "Account balance was not found"))
                 : Results.Ok(balance);
         })
-        .WithName("GetAccountBalance");
+        .WithName("GetAccountBalance")
+        .WithAgentMetadata("Get account balance", "Read the balance of an existing account.", "read-only", false, "accounts:read", "safe-read", 200);
 
         group.MapGet("/accounts/{accountId:guid}/transactions", (Guid accountId, DateTimeOffset? from, DateTimeOffset? to, int? pageSize, string? cursor, IOpenBankingService service) =>
         {
@@ -53,7 +56,8 @@ internal static class AccountEndpoints
                 ? Results.NotFound(new ErrorResponse("NOT_FOUND", "Account was not found"))
                 : Results.Ok(transactions);
         })
-        .WithName("ListAccountTransactions");
+        .WithName("ListAccountTransactions")
+        .WithAgentMetadata("List account transactions", "Read paginated transactions with optional date filters.", "read-only", false, "accounts:read", "safe-read", 200);
 
         return group;
     }

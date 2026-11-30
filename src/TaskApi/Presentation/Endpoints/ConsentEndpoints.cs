@@ -36,7 +36,8 @@ internal static class ConsentEndpoints
             var consent = service.CreateConsent(request);
             return Results.Created($"/open-banking/v1/consents/{consent.Id}", consent);
         })
-        .WithName("CreateConsent");
+        .WithName("CreateConsent")
+        .WithAgentMetadata("Create consent", "Create a consent request awaiting authorization; creation does not grant authorization.", "consent-write", true, "consents:write", "no-automatic-retry", 201, "GetConsent");
 
         group.MapGet("/consents/{consentId:guid}", (Guid consentId, IOpenBankingService service) =>
         {
@@ -45,7 +46,8 @@ internal static class ConsentEndpoints
                 ? Results.NotFound(new ErrorResponse("NOT_FOUND", "Consent was not found"))
                 : Results.Ok(consent);
         })
-        .WithName("GetConsent");
+        .WithName("GetConsent")
+        .WithAgentMetadata("Get consent", "Read consent status and permissions.", "read-only", false, "consents:read", "safe-read", 200);
 
         group.MapDelete("/consents/{consentId:guid}", (Guid consentId, IOpenBankingService service) =>
         {
@@ -54,7 +56,8 @@ internal static class ConsentEndpoints
                 ? Results.NotFound(new ErrorResponse("NOT_FOUND", "Consent was not found"))
                 : Results.Ok(consent);
         })
-        .WithName("RevokeConsent");
+        .WithName("RevokeConsent")
+        .WithAgentMetadata("Revoke consent", "Revoke an existing consent; confirm the intended consent before calling.", "consent-write", true, "consents:write", "no-automatic-retry", 200, "GetConsent");
 
         return group;
     }

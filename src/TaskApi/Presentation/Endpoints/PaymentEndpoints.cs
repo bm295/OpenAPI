@@ -30,7 +30,8 @@ internal static class PaymentEndpoints
                 ? Results.BadRequest(new ErrorResponse("INVALID_CONSENT", "Consent is missing, revoked, or expired"))
                 : Results.Created($"/open-banking/v1/payments/{payment.Id}", payment);
         })
-        .WithName("CreatePayment");
+        .WithName("CreatePayment")
+        .WithAgentMetadata("Create payment", "Create a demo payment record; confirm debtor, recipient, amount and currency. Do not retry automatically after an ambiguous result.", "financial-write", true, "payments:write", "no-automatic-retry", 201, "GetPayment");
 
         group.MapGet("/payments/{paymentId:guid}", (Guid paymentId, IOpenBankingService service) =>
         {
@@ -39,7 +40,8 @@ internal static class PaymentEndpoints
                 ? Results.NotFound(new ErrorResponse("NOT_FOUND", "Payment was not found"))
                 : Results.Ok(payment);
         })
-        .WithName("GetPayment");
+        .WithName("GetPayment")
+        .WithAgentMetadata("Get payment", "Read the status of an existing payment; does not initiate payment.", "read-only", false, "payments:read", "safe-read", 200);
 
         return group;
     }
